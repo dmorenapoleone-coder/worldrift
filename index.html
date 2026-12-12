@@ -4205,7 +4205,7 @@ async function music(k){if(curK===k&&curSrc)return;const my=++mTok;fadeOut();cur
 function fadeOut(){if(!curSrc)return;const s=curSrc,g=curG;curSrc=curG=null;try{g.gain.setTargetAtTime(0,AX.currentTime,.1);s.stop(AX.currentTime+.6)}catch(e){}}
 function setDuck(d){duck=d;if(curG&&curK&&AX)curG.gain.setTargetAtTime(AUD[curK][1]*d,AX.currentTime,.1)}
 let hitT=0;async function sfx(k){const b=BUF[k]||await loadA(k);if(!b||!AX)return;const n=performance.now();if(k=='hit'){if(n-hitT<80)return;hitT=n}const s=AX.createBufferSource();s.buffer=b;const g=AX.createGain();g.gain.value=AUD[k][1];s.connect(g);g.connect(MG);s.start(0)}
-async function playAd(){const b=await loadA('ad');if(!b||!AX||si!==1)return;const s=AX.createBufferSource();s.buffer=b;const g=AX.createGain();g.gain.value=AUD.ad[1];s.connect(g);g.connect(MG);setDuck(.2);s.onended=()=>setDuck(1);s.start(0);adSrc=s}
+async function playAd(f){const b=await loadA('ad');if(!b||!AX||(!f&&si!==1))return;stopAd();const s=AX.createBufferSource();s.buffer=b;const g=AX.createGain();g.gain.value=AUD.ad[1];s.connect(g);g.connect(MG);setDuck(.2);s.onended=()=>setDuck(1);s.start(0);adSrc=s}
 function stopAd(){try{adSrc&&adSrc.stop()}catch(e){}adSrc=null;setDuck(1)}
 function voiceOn(r){if(!AX||vSrc)return;const b=BUF.voice;if(!b){loadA('voice').then(x=>{if(x&&TY_)voiceOn()});return}
  const s=AX.createBufferSource();s.buffer=b;s.loop=true;if(r&&r!=1)s.playbackRate.value=r;const g=AX.createGain();g.gain.value=AUD.voice[1];s.connect(g);g.connect(MG);s.start(0,vOff%b.duration);vT0=AX.currentTime;vSrc=s}
@@ -4673,7 +4673,7 @@ async function runCS1(can,T0){
   if(lt>5.05){flashA=Math.max(flashA,sq(lt,5.05,5.5)*.9);flashC='170,200,255'}};
  /* 1: anuncio */
  const BEATS=[.55,1.5,2.5,3.4,4.5];
- const sceneAd=(lt,dt)=>{once('ad',0,lt,()=>{SFX.glitch();si=1;playAd();si=-1});
+ const sceneAd=(lt,dt)=>{once('ad',0,lt,()=>{SFX.glitch();playAd(1)});
   const k=lt/DUR[1];let bt=0;for(const b of BEATS)if(lt>b&&lt<b+.45)bt=Math.max(bt,1-(lt-b)/.45);
   SHX=Math.sin(lt*53)*3.5*bt;SHY=Math.cos(lt*47)*2.5*bt;const v=view(1672,817,mix(880,905,k),mix(400,395,k),mix(1,1.07,ez(k)));bg(v,I('a2'));
   const cyc=Math.sin(lt*3.4)>0,gl=.1+.09*Math.pow(Math.abs(Math.sin(lt*5.3)),3)+.12*bt;glowAt(v,905,395,900,cyc?'gold':'blue',gl);glowAt(v,905,395,700,cyc?'blue':'gold',gl*.7);
