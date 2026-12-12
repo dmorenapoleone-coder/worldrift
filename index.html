@@ -395,9 +395,9 @@ const TY={
  rok:{n:'Bastião',r:'Épico',cost:760,air:1,aoe:0,col:0x60d0c0,s:[[239.0,4.2,17],[325,4,18],[436.0,3.8,19],[582.0,3.6,20],[770,4,21]],up:[550,850,1250,1800],ds:'AIR: dano massivo e alcance enorme, porém muito lento.',need:25},
  kin:{n:'Magnus',r:'Lendário',cost:1200,air:0,aoe:0,col:0xffc040,s:[[220,2.4,8],[290,2.3,8.4],[380,2.2,8.8],[490,2.1,9.2],[640,2,9.6]],up:[900,1350,1900,2700],ds:'Dano alto, velocidade média e alcance curto.'},
  que:{n:'Elisabeth',r:'Lendário',cost:1150,air:0,aoe:0,col:0xff70b0,s:[[30.6,0.36,14],[37.5,0.352,15],[46.4,0.342,16],[57.3,0.329,17],[71.4,0.315,18]],up:[850,1300,1850,2600],ds:'Dano baixo, alcance grande e disparos rápidos. Só atinge terrestres.'}};
-const EN={lap:{n:'Lapizóide',hp:45,sp:4.5,dm:1,co:5,air:0},ven:{n:'Ventiladóide',hp:110,sp:3.5,dm:2,co:9,air:1},aba:{n:'Abajóide',hp:180,sp:2.7,dm:3,co:12,air:0},pol:{n:'Poltronóide',hp:650,sp:1.5,dm:8,co:25,air:0},sof:{n:'Sofanóide',hp:9000,bhp:20000,sp:.8,dm:30,co:250,air:0},
+const EN={lap:{n:'Lapizóide',hp:45,sp:4.5,dm:1,co:5,air:0},ven:{n:'Ventiladóide',hp:110,sp:3.5,dm:2,co:9,air:1},aba:{n:'Abajóide',hp:180,sp:2.7,dm:3,co:12,air:0},pol:{n:'Poltronóide',hp:650,sp:1.5,dm:8,co:25,air:0},sof:{n:'Sofanóide',hp:9000,bhp:10000,sp:.8,dm:30,co:250,air:0},
  pwn:{n:'Peão',hp:88,sp:4,dm:1,co:8,air:0},kni:{n:'Cavalo',hp:195,sp:4.6,dm:2,co:16,air:0},bis:{n:'Bispo',hp:540,sp:1.7,dm:3,co:28,air:1},rok:{n:'Torre',hp:800,sp:0,dm:8,co:40,air:0},
- kin:{n:'Rei',hp:9500,bhp:72000,sp:.75,dm:40,co:400,air:0},que:{n:'Rainha',hp:7800,bhp:27000,sp:.95,dm:30,co:400,air:0}};
+ kin:{n:'Rei',hp:9500,bhp:18000,sp:.75,dm:40,co:400,air:0},que:{n:'Rainha',hp:7800,bhp:12000,sp:.95,dm:30,co:400,air:0}};
 const TS={lap:1.05,ven:.8,aba:.8,pol:.75,sof:.5,pwn:.95,kni:.85,bis:.8,rok:.8,kin:.78,que:.78},ES={lap:.55,ven:.65,aba:.7,pol:.8,sof:1.1,pwn:.8,kni:.85,bis:.85,rok:.9,kin:1.5,que:1.45};
 Object.assign(TY,{
  cog:{n:'Cogumen',r:'Comum',cost:120,air:0,aoe:0,col:0xb45cff,s:[[16,.5,6.5],[21,.47,7],[27,.44,7.5],[35,.41,8],[46,.38,8.5]],up:[110,180,280,420],ds:'Cogumelo raivoso de Dreamoria. Barato e rápido, só atinge terrestres.',need:150},
@@ -406,14 +406,14 @@ Object.assign(TY,{
  mar:{n:'Marionix',r:'Épico',cost:860,air:1,aoe:0,nv:1,col:0xd04060,s:[[230,3.2,17],[310,3.05,17.5],[415,2.9,18],[550,2.75,18.5],[730,2.6,19]],up:[600,900,1300,1850],ds:'AIR: marionete sinistra. Golpes pesados de longo alcance. VISÃO NOTURNA: ataca inimigos invisíveis.',need:30},
  mor:{n:'Morpheos',r:'Lendário',cost:1300,air:0,aoe:0,sum:1,col:0x9a50e0,s:[[1450,28,1],[2025,23,1],[2830,22,1],[3750,21,1],[5130,20,1]],up:[950,1450,2050,2900],ds:'Summoner lendário: invoca devagar 1 capanga relógio aliado com muita vida na base, que andam pelo caminho no sentido contrário. Ao colidir com um monstro terrestre, cada um perde vida igual à vida do outro. O sprite dos capangas muda a cada nível. Só pode ter 2 Morpheos.'}});
 ({pwn:1.3,bis:1.12,rok:1.25,kin:1.2,que:1.2,kni:1.4}).__proto__;[['pwn',1.3125],['rok',1.12455],['kin',1.2075],['que',1.2075],['cog',1.32825],['tic',1.39466],['lum',1.39466],['mar',1.32825]].forEach(([k,f])=>TY[k].s.forEach(x=>{x[0]=x[0]*f>=20?Math.round(x[0]*f):Math.round(x[0]*f*10)/10}));
-Object.assign(EN,{cog:{n:'Cogumen',hp:150,sp:4.3,dm:2,co:12,air:0},tic:{n:'Tic-Taco',hp:320,sp:3.6,dm:4,co:25,air:0},lum:{n:'Lumiposa',hp:600,sp:3.3,dm:6,co:40,air:1},mar:{n:'Marionix',hp:1100,sp:1.9,dm:10,co:75,air:1},mor:{n:'Morpheos',hp:16000,bhp:16000,sp:.7,dm:60,co:600,air:0},clk:{n:'Capanga Relógio',hp:450,sp:4.4,dm:2,co:6,air:0}});
+Object.assign(EN,{cog:{n:'Cogumen',hp:150,sp:4.3,dm:2,co:12,air:0},tic:{n:'Tic-Taco',hp:320,sp:3.6,dm:4,co:25,air:0},lum:{n:'Lumiposa',hp:600,sp:3.3,dm:6,co:40,air:1},mar:{n:'Marionix',hp:1100,sp:1.9,dm:10,co:75,air:1},mor:{n:'Morpheos',hp:16000,bhp:6000,sp:.7,dm:60,co:600,air:0},clk:{n:'Capanga Relógio',hp:450,sp:4.4,dm:2,co:6,air:0}});
 Object.assign(TS,{cog:1,tic:.85,lum:.85,mar:.62,mor:.42,clk:1,rob:.9,gob:1.1,cro:.85,cal:.65});Object.assign(ES,{cog:1,tic:1,lum:1,mar:1,mor:1,clk:1,rob:.95,gob:1.05,cro:.95,cal:1.5});
 Object.assign(TY,{
  rob:{n:'Robocop',r:'Comum',cost:130,air:1,aoe:0,col:0xd0a040,s:[[35.5,.5,7],[44.1,.47,7.5],[55.6,.44,8],[70.2,.41,8.5],[85.7,.38,9]],up:[145,230,360,540],ds:'AIR: helicóptero de latão. Rápido e barato, atinge terrestres e voadores.',need:150},
  gob:{n:'Goblin Punk',r:'Raro',cost:400,air:0,aoe:0,nvl:1,col:0x7ac040,s:[[112,1.5,10.5],[150,1.45,11],[200,1.38,11.5],[265,1.3,12],[345,1.22,12.5]],up:[415,675,1025,1500],ds:'Goblin engenheiro. Dano individual alto. No nível 2 passa a enxergar inimigos invisíveis.',need:70},
  cro:{n:'Cronoranha',r:'Épico',cost:1050,air:0,aoe:0,buff:1,col:0x2fd6c8,s:[[10,6,8],[14,9,8.5],[19,12,9],[25,16,9.5],[32,20,10]],up:[850,1300,1875,2690],ds:'Buff: não ataca. As torres aliadas dentro do alcance ganham dano e velocidade de ataque. Não acumula entre Cronoranhas (vale a maior). Só pode ter 2.',need:28},
  cal:{n:'Caldeoros',r:'Lendário',cost:1700,air:0,aoe:0,beam:1,col:0xff8a2a,s:[[240,5,11],[320,4.6,11.5],[420,4.2,12],[540,3.8,12.5],[700,3.4,13]],up:[1125,1690,2375,3375],ds:'Feixe: o golem trava um laser num terrestre. O dano começa em 40% e cresce quanto mais tempo o feixe acerta o mesmo alvo, até o limite. Trocar de alvo reinicia. Só pode ter 2.'}});
-Object.assign(EN,{rob:{n:'Robocop',hp:170,sp:2.8,dm:3,co:16,air:1},gob:{n:'Goblin Punk',hp:600,sp:3.5,dm:6,co:34,air:0},cro:{n:'Cronoranha',hp:1700,sp:2.1,dm:12,co:90,air:0},cal:{n:'Caldeoros',hp:42000,bhp:418000,sp:.5,dm:90,co:900,air:0}});
+Object.assign(EN,{rob:{n:'Robocop',hp:170,sp:2.8,dm:3,co:16,air:1},gob:{n:'Goblin Punk',hp:600,sp:3.5,dm:6,co:34,air:0},cro:{n:'Cronoranha',hp:1700,sp:2.1,dm:12,co:90,air:0},cal:{n:'Caldeoros',hp:42000,bhp:75000,sp:.5,dm:90,co:900,air:0}});
 Object.values(TY).forEach(t=>{t.up=t.up.map(v=>Math.max(5,Math.round(v*.8/5)*5))});
 function ABL(T){const a=[],nt='👁 Visão noturna: atinge invisíveis';if(T.farm)return a;if(T.air&&!T.sum)a.push([0,'🪽 Atinge voadores']);if(T.nv)a.push([0,nt]);else if(T.nvl!==undefined)a.push([T.nvl,nt]);else if(T.nv4)a.push([1,nt]);(T.ab||[]).forEach(q=>a.push(q));return a}
 function NVH(T,l){return !!(T&&(T.nv||(T.nvl!==undefined&&l>=T.nvl)||(T.nv4&&l>=1)))}
@@ -2814,7 +2814,7 @@ EN.vor={n:'Vorath',hp:880000,bhp:880000,sp:.55,dm:200,co:2000,air:0};ES.vor=.5;
 BN.vor=['VORATH','O Devorador do Vazio desceu','Vorath'];
 BLS.vor=['Você atravessou mundos inteiros só para morrer aos meus pés.','Eu sou o silêncio depois do último som.','Cada torre sua é só mais uma lápide.','Entregue o coração… e descanse!'];
 const VPS=[-140,-40].map(a=>a*Math.PI/180);
-const VW15=.85;var VCM=1.5,VHM=1.25,VC0=900;var FWBH={sof:151000,kin:320000,que:190000,mor:172000,cal:480000};const VBH={sof:28000,kin:105000,que:95000,mor:140000,cal:300000,vor:880000};
+const VW15=.85;var VCM=1.5,VHM=1.25,VC0=900;var FWBH={sof:85000,kin:170000,que:100000,mor:80000,cal:220000};const VBH={sof:28000,kin:105000,que:95000,mor:140000,cal:300000,vor:880000};
 const BNN=k=>G&&G.vi&&k=='sof'?'SOFANÓIDE CORROMPIDO':BN[k][0];
 function VW(w){const t=Math.min(4,w/5|0),j=w%5,T=[['lap','pwn','ven'],['aba','kni','cog'],['bis','tic','lum'],['pol','mar','gob'],['rob','cro','mar']][t],o={},b=j==4?.6:1;
  o[T[0]]=Math.round((9+j*2)*(1+.06*t)*b);o[T[1]]=Math.round((5+j*1.6)*b);if(j>0||t>1)o[T[2]]=Math.round((2+j*1.2)*b);
@@ -2964,7 +2964,7 @@ function vorAtk(e,dt){if(e.ent>0)return;e.qa=(e.qa===undefined?3:e.qa)-dt;if(e.q
   const o=p.clone();o.y=4;const q=t.g.position.clone();q.y=1.5;const d=q.clone().sub(o),l=d.length(),m=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,l,6),new THREE.MeshBasicMaterial({color:0xc08aff}));m.position.copy(o).add(d.clone().multiplyScalar(.5));m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());GW.add(m);fx.push({m,t:0,dur:.4,u(){}})});
  const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1,32),new THREE.MeshBasicMaterial({color:0xb48cff,transparent:true,side:2}));ring.rotation.x=-Math.PI/2;ring.position.set(p.x,.4,p.z);GW.add(ring);fx.push({m:ring,t:0,dur:.6,u(k){this.m.scale.setScalar(1+14*k);this.m.material.opacity=1-k}});
  if(c.length)say('Vorath atacou suas torres!',1800)}
-function fwHM(i,w){const b=1.6+.4*i,g=i==4?.09:.13+.015*i;return b*(1+g*(Math.max(1,w)-1))}
+function fwHM(i,w){const b=i==3?2.2:1.6+.4*i,g=i==4?.09:i==3?.15:.13+.015*i;return b*(1+g*(Math.max(1,w)-1))}
 
 const VCS_L=[['VORATH','Então você chegou até aqui… pequeno viajante.'],['VORATH','Eu fui o primeiro a ouvir o Worldrift se partir. E serei o último a esquecer o que ele era.'],['VORATH','Cada mundo que você salvou deixou uma sombra para trás. Eu as reuni. São elas os monstros que você enfrentou.'],['VORATH','No centro desta ilha pulsa o que resta de todos os mundos. Se o coração cair, o Vazio engole tudo.'],['VORATH','Proteja-o, se for capaz. Eu observarei… e quando eu descer, nada restará para proteger.']];
 function vCutscene(){try{if(!(G&&G.vi&&VX))return;if(navigator.webdriver&&!window.__VCS)return;const first=!SV.vcs;SV.vcs=1;try{save()}catch(e){}
