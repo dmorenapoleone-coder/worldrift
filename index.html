@@ -5057,8 +5057,8 @@ function shell(){css();let o=$c();if(!o){o=document.createElement('div');o.id='c
 /* ---- Sala fora do Claude: PeerJS (WebRTC). Dentro do Claude usa a sala do próprio Claude. ---- */
 const PJ_URLS=['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
 function loadPJ(){return new Promise((res,rej)=>{if(window.Peer)return res();let i=0;const nx=()=>{if(i>=PJ_URLS.length)return rej(new Error('peerjs'));const sc=document.createElement('script');sc.src=PJ_URLS[i++];sc.onload=()=>window.Peer?res():nx();sc.onerror=nx;document.head.appendChild(sc)};nx()})}
-async function PRoom(){await loadPJ();return{join:pjJoin}}
-function pjJoin(name){return new Promise((res,rej)=>{
+async function PRoom(){await loadPJ();return{join:pjJoin,pj:1}}
+function pjJoin(name,opt){return new Promise((res,rej)=>{
  const hubId='worldrift-v1-'+name,st={pres:{},peers:new Map(),subs:new Set(),hub:false,peer:null,conns:new Map(),hc:null,dead:false};
  const myId=()=>st.peer&&st.peer.id,emit=()=>st.subs.forEach(f=>{try{f()}catch(e){}});
  const bc=(m,ex)=>st.conns.forEach((c,id)=>{if(id!==ex&&c.open)try{c.send(m)}catch(e){}});
@@ -5069,7 +5069,15 @@ function pjJoin(name){return new Promise((res,rej)=>{
   async leave(){st.dead=true;try{st.conns.forEach(c=>c.close())}catch(e){}try{st.hc&&st.hc.close()}catch(e){}try{st.peer&&st.peer.destroy()}catch(e){}st.peers.clear()}};
  window.addEventListener('beforeunload',()=>{try{api.leave()}catch(e){}});
  let done=false;const ok=()=>{if(!done){done=true;res(api)}},ko=e=>{if(!done){done=true;rej(e)}};
- const keep=p=>p.on('disconnected',()=>{if(!st.dead)try{p.reconnect()}catch(e){}});
+ const keep=p=>{p.on('disconnected',()=>{if(!st.dead)setTimeout(()=>{try{if(!st.dead&&p.disconnected&&!p.destroyed)p.reconnect()}catch(e){}},300)});const vis=()=>{if(document.visibilityState=='visible'&&!st.dead){try{if(p.disconnected&&!p.destroyed)p.reconnect()}catch(e){}}};document.addEventListener('visibilitychange',vis)};
+ const asClient=()=>{const c=new Peer(undefined,{debug:0});
+   c.on('open',()=>{st.peer=c;keep(c);const hc=c.connect(hubId,{reliable:true,serialization:'json'});st.hc=hc;
+    const to=setTimeout(()=>{ko(new Error('hub'));try{c.destroy()}catch(_){}},9000);
+    hc.on('open',()=>{clearTimeout(to);try{hc.send({t:'p',id:c.id,pr:Object.assign({},st.pres)})}catch(_){}ok()});
+    hc.on('data',m=>{if(!m)return;if(m.t==='p'){if(m.id!==c.id)st.peers.set(m.id,m.pr)}else if(m.t==='x')st.peers.delete(m.id);emit()});
+    hc.on('close',()=>{if(st.dead)return;st.peers.clear();emit()})});
+   c.on('error',e2=>{if(!done){ko(e2);try{c.destroy()}catch(_){}}})};
+ if(opt&&opt.client){asClient();setTimeout(()=>ko(new Error('timeout')),15000);return}
  const h=new Peer(hubId,{debug:0});
  h.on('open',()=>{st.peer=h;st.hub=true;keep(h);
   h.on('connection',c=>{c.on('open',()=>{st.conns.set(c.peer,c);st.peers.forEach((pr,id)=>{try{c.send({t:'p',id,pr})}catch(e){}})});
@@ -5077,14 +5085,7 @@ function pjJoin(name){return new Promise((res,rej)=>{
    c.on('close',()=>{st.conns.delete(c.peer);if(st.peers.delete(c.peer)){bc({t:'x',id:c.peer},null);emit()}})});
   ok()});
  h.on('error',e=>{if(done)return;
-  if(e&&e.type==='unavailable-id'){try{h.destroy()}catch(_){}
-   const c=new Peer(undefined,{debug:0});
-   c.on('open',()=>{st.peer=c;keep(c);const hc=c.connect(hubId,{reliable:true,serialization:'json'});st.hc=hc;
-    const to=setTimeout(()=>ko(new Error('hub')),9000);
-    hc.on('open',()=>{clearTimeout(to);try{hc.send({t:'p',id:c.id,pr:Object.assign({},st.pres)})}catch(_){}ok()});
-    hc.on('data',m=>{if(!m)return;if(m.t==='p'){if(m.id!==c.id)st.peers.set(m.id,m.pr)}else if(m.t==='x')st.peers.delete(m.id);emit()});
-    hc.on('close',()=>{if(st.dead)return;st.peers.clear();emit()})});
-   c.on('error',e2=>ko(e2))}
+  if(e&&e.type==='unavailable-id'){try{h.destroy()}catch(_){}asClient()}
   else ko(e)});
  setTimeout(()=>ko(new Error('timeout')),15000)})}
 N.open=async function(){const o=shell();if(typeof CUR!='undefined'&&CUR==5){N.v='msg';N.msg='O salão cooperativo não está disponível no save 5 (save de teste).<br>Use um dos outros saves.';}else if(N.nr){N.v='room'}else N.v='menu';try{LB.off()}catch(e){}try{music('coop')}catch(e){}o.style.display='flex';N.btn();N.ui();
@@ -5102,7 +5103,7 @@ N.ui=function(){const o=$c();if(!o)return;let h='';const e=N.err?'<div class=err
  else if(N.v=='name')h=`<h2>Seu nome</h2><div class=sub>Aparece em cima do seu personagem e na lista da sala (até 12 letras).</div><input id=conm maxlength=12 value="${esc(nick())}" placeholder="Digite seu nome" autocomplete=off onkeydown="event.stopPropagation();if(event.key=='Enter')NET.setName()" onkeyup="event.stopPropagation()" style="font:inherit;font-size:20px;font-weight:800;text-align:center;padding:10px;border-radius:12px;border:2px solid #8fe8ff;background:#0008;color:#fff;width:100%;box-sizing:border-box;margin:6px 0 10px"><div class=row><button class=bk onclick="NET.v=NET.nr?'room':'menu';NET.ui()">◀ Voltar</button><button class=go onclick="NET.setName()">✔ Salvar</button></div>`;
  else if(N.v=='room'){const P=N.list(),me=P.find(p=>p.sameTab),H=P.find(p=>p.presence.h),hp=H?H.presence:{},isH=!!(me&&me.presence.h),isl=N.mode=='isle';
   const all=P.filter(p=>!p.presence.h).every(p=>p.presence.rd);
-  h=`<h2>Sala ${esc(N.code)}</h2><div class=sub>Passe o código <b style="font-size:1.3em;color:#ffe08a">${esc(N.code)}</b> para os amigos · ${P.length}/5 jogadores</div>
+  h=`<h2>Sala ${esc(N.code)}</h2><div class=sub>Passe o código <b style="font-size:1.3em;color:#ffe08a">${esc(N.code)}</b> para os amigos · ${P.length}/5 jogadores</div>${isH&&P.length<2?'<div class=sub style="color:#ffd27a">📱 No celular, depois de mandar o código, volte para esta tela: enquanto você está fora do jogo, ninguém consegue entrar (o amigo fica esperando você voltar).</div>':''}
   <div class=sub><b>🌍 ${esc(WN(hp.w|0))}</b>${isl?' — vocês estão na ilha. O anfitrião 👑 entra num portal para levar todos para a fase.':''}</div>${e}
   ${P.map((p,i)=>{const q=p.presence,tm=Array.isArray(q.tm)?q.tm:[];return `<div class=pl style="border-color:${COL[i%5]}"><div class=nm style="color:${COL[i%5]}">${esc(pnm(p,i))}<small>${q.h?'👑 anfitrião':''}${p.sameTab?' (você)':''}</small></div><div class=tm>${tm.filter(Boolean).map(k=>`<i style="background-image:url('${k&&TY[k]&&PORT[k]?PORT[k]:''}')" title="${k&&TY[k]?esc(TY[k].n):''}"></i>`).join('')}</div><div class=rd>${q.h?'👑':isl?'🏝':q.rd?'✅':'⏳'}</div></div>`}).join('')}
   <button onclick="NET.v='name';NET.ui()">✏️ Mudar meu nome</button>
@@ -5124,7 +5125,7 @@ N.list=function(){if(!N.nr)return[];return N.nr.peers().filter(p=>p.kind=='viewe
 N.allMask=function(){let w=[];for(let a=0;a<5;a++)for(let j=0;j<5;j++)if(N.list().every(p=>has(p.presence.un,a,j)))w.push(a*5+j);let m=0;w.forEach(b=>m+=Math.pow(2,b));return m};
 N.pres=function(p){if(N.nr)N.nr.presence(p).catch(e=>{})};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function enter(code){const nr=await N.room.join('wr'+code);let un=null;un=nr.onPeers(()=>N.peers(),()=>{});N.unsub=un;return nr}
+async function enter(code,cl){const nr=await (cl&&N.room.pj?N.room.join('wr'+code,{client:1}):N.room.join('wr'+code));let un=null;un=nr.onPeers(()=>N.peers(),()=>{});N.unsub=un;return nr}
 N.create=async function(w){if(N.busy)return;fixTeam();if(!SV.team.some(Boolean)){N.err='Sua equipe está vazia. Monte a equipe primeiro.';return N.ui()}
  N.busy=1;N.v='wait';N.msg='Criando sala…';N.ui();
  try{for(let tr=0;tr<6;tr++){const code=String(Math.floor(Math.random()*10000)).padStart(4,'0');const nr=await enter(code);await sleep(1500);
@@ -5132,14 +5133,26 @@ N.create=async function(w){if(N.busy)return;fixTeam();if(!SV.team.some(Boolean))
    N.nr=nr;N.code=code;N.host=1;N.w=w;await nr.presence({v:1,h:1,j:Date.now(),w,ph:0,tm:SV.team.slice(),un:mask(),rd:1,st:'lobby',nm:nick()});N.busy=0;N.v='room';N.err='';N.mode='lobby';N.ui();return}
   throw 0}catch(e){N.busy=0;N.v='menu';N.err='Não consegui criar a sala. Tente de novo.';N.ui()}};
 N.join=async function(){if(N.busy||N.code.length!=4)return;fixTeam();if(!SV.team.some(Boolean)){N.err='Sua equipe está vazia. Monte a equipe primeiro.';return N.ui()}
- N.busy=1;const code=N.code;N.v='wait';N.msg='Procurando a sala '+esc(code)+'…';N.ui();let nr=null;
- const fail=async m=>{try{if(N.unsub)N.unsub();if(nr)await nr.leave()}catch(e){}N.nr=null;N.busy=0;N.v='code';N.err=m;N.ui()};
- try{nr=await enter(code);await sleep(2200);const ps=nr.peers().filter(p=>!p.sameTab&&p.kind=='viewer'&&p.presence&&p.presence.v==1),H=ps.find(p=>p.presence.h);
-  if(!H)return fail('Sala não encontrada.');
-  if(ps.length>=5)return fail('Sala cheia (5/5).');
-  if(H.presence.st=='play')return fail('Essa sala está no meio de uma partida. Tente de novo quando ela acabar.');
-  if(!wOk(H.presence.w|0))return fail('Você ainda não desbloqueou o mundo '+esc(WN(H.presence.w|0))+'.');
-  N.nr=nr;N.host=0;N.w=H.presence.w|0;await nr.presence({v:1,h:0,j:Date.now(),tm:SV.team.slice(),un:mask(),rd:0,st:'lobby',nm:nick()});N.busy=0;N.v='room';N.err='';N.mode='lobby';N.ui()}catch(e){fail('Não consegui entrar. Tente de novo.')}};
+ N.busy=1;const code=N.code,tok=N.jtok=(N.jtok||0)+1,t0=Date.now(),LIM=90000;N.v='wait';N.msg='Procurando a sala '+esc(code)+'…';N.ui();let nr=null;
+ const live=()=>N.jtok===tok&&N.v=='wait';
+ const drop=async()=>{try{if(N.unsub)N.unsub()}catch(e){}N.unsub=null;try{if(nr)await nr.leave()}catch(e){}nr=null};
+ const fail=async m=>{await drop();N.nr=null;if(N.jtok!==tok)return;N.busy=0;N.v='code';N.err=m;N.ui()};
+ for(let at=0;;at++){
+  if(!live())return drop();
+  let H=null,ps=[];
+  try{nr=await enter(code,1);await sleep(2200);ps=nr.peers().filter(p=>!p.sameTab&&p.kind=='viewer'&&p.presence&&p.presence.v==1);H=ps.find(p=>p.presence.h)}catch(e){H=null}
+  if(!live())return drop();
+  if(H){
+   if(ps.length>=5)return fail('Sala cheia (5/5).');
+   if(H.presence.st=='play')return fail('Essa sala está no meio de uma partida. Tente de novo quando ela acabar.');
+   if(!wOk(H.presence.w|0))return fail('Você ainda não desbloqueou o mundo '+esc(WN(H.presence.w|0))+'.');
+   try{N.nr=nr;N.host=0;N.w=H.presence.w|0;await nr.presence({v:1,h:0,j:Date.now(),tm:SV.team.slice(),un:mask(),rd:0,st:'lobby',nm:nick()});N.busy=0;N.v='room';N.err='';N.mode='lobby';N.ui();return}catch(e){return fail('Não consegui entrar. Tente de novo.')}}
+  await drop();
+  const left=Math.ceil((LIM-(Date.now()-t0))/1000);
+  if(left<=0)return fail('Sala não encontrada. Confira o código e peça para quem criou a sala ficar com o jogo aberto na tela.');
+  N.msg='Procurando a sala <b>'+esc(code)+'</b>…<br><small>Se quem criou a sala saiu do jogo (por exemplo, para o WhatsApp), peça para ele voltar para a tela do jogo. Vou continuar tentando por mais '+left+'s.</small><br><button class=bk onclick="NET.cancelJoin()">✖ Cancelar</button>';N.ui();
+  await sleep(2500)}};
+N.cancelJoin=function(){N.jtok=(N.jtok||0)+1;N.busy=0;N.v='code';N.err='';N.ui()};
 N.ready=function(){const me=N.list().find(p=>p.sameTab);N.pres({rd:me&&me.presence.rd?0:1})};
 N.leave=async function(back){const nr=N.nr;N.nr=null;N.mode='off';N.host=0;N.on=0;N.cl=0;try{if(N.unsub)N.unsub()}catch(e){}N.unsub=null;try{if(nr)await nr.leave()}catch(e){}N.clearRemote();N.clearIsle();N.btn();try{LB.refresh()}catch(e){}const h=document.getElementById('coph');if(h)h.style.display='none';if(back){N.v='menu';N.err='';N.ui()}};
 /* ---------- ilha do mundo ---------- */
