@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1a0a30"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<html lang="pt-BR"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1a0a30"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><script src="firebase-config.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet"><title>Worldrift</title>
 <style>
@@ -379,7 +379,7 @@ let SV=DEF();
 function normSV(){if(CF.mu!==undefined)SV.mu=CF.mu;SV.sh=CF.sh===undefined?1:CF.sh;SV.dones=SV.dones||[SV.done,[0,0,0,0,0]];if(!SV.dones[2])SV.dones[2]=[0,0,0,0,0];if(!SV.dones[3])SV.dones[3]=[0,0,0,0,0];SV.teams=SV.teams||[SV.team,[null,null,null,null,null]];SV.world=SV.world||0;{const d0=SV.dones[0],d1=SV.dones[1];if(!(d0&&d0[4])){SV.world=0;SV.w2=0;SV.seen2=0;SV.w3=0;SV.v3=0;SV.seen3=0}else if(!(d1&&d1[4])){if(SV.world>1)SV.world=1;SV.w3=0;SV.v3=0;SV.seen3=0}}if(!(SV.dones[2]&&SV.dones[2][4])&&SV.world>2)SV.world=2;if(!SV.dones[4])SV.dones[4]=[0,0,0,0,0];if(!(SV.dones[3]&&SV.dones[3][4])&&SV.world>3)SV.world=3;if(SV.seen2===undefined)SV.seen2=SV.w2?1:0;if(SV.seen4===undefined)SV.seen4=(SV.dones[3]&&SV.dones[3].some(x=>x))?1:0;SV.done=SV.dones[SV.world];SV.team=SV.teams[0];SV.teams[1]=SV.team;
 ['lap','ven','aba','pol','sof','pwn','kni','bis','rok','kin','que','cog','tic','lum','mar','mor','rob','gob','cro','cal'].forEach(k=>{SV.kills[k]=SV.kills[k]||0})}
 normSV();
-const save=()=>{try{if(!CUR)return;SV.dones[SV.world]=SV.done;SV.teams[0]=SV.teams[1]=SV.team;CF.mu=SV.mu;CF.sh=SV.sh;localStorage.setItem(sk(CUR),JSON.stringify(SV));localStorage.setItem(LS+'_cfg',JSON.stringify(CF))}catch(e){}};
+const save=()=>{try{if(!CUR)return;SV.dones[SV.world]=SV.done;SV.teams[0]=SV.teams[1]=SV.team;CF.mu=SV.mu;CF.sh=SV.sh;localStorage.setItem(sk(CUR),JSON.stringify(SV));localStorage.setItem(LS+'_cfg',JSON.stringify(CF));if(CUR!=5&&window.ACC)ACC.dirty()}catch(e){}};
 const DEF5=()=>{const a=['lap','ven','aba','pol','sof','pwn','kni','bis','rok','kin','que','cog','tic','lum','mar','mor','rob','gob','cro','cal'],d=DEF();a.forEach(k=>{d.own[k]=1;d.kills[k]=999});Object.assign(d,{done:[1,1,1,1,1],dones:[[1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1]],seen:1,seen2:1,seen3:1,seen4:1,seen5:1,seenF:1,w2:1,w3:1,v3:0,team:['rok','ven','lum','mar','kin'],world:0});return d};
 function loadSlot(i){CUR=0;let o=rd(sk(i));if(o&&typeof o!='object')o=null;SV=DEF();if(!o&&i==5){o=DEF5();o.teams=[o.team,o.team]}if(o){Object.assign(SV,o);if(o.seen2===undefined)SV.seen2=o.w2?1:0;if(i==5){SV.own=SV.own||{};SV.kills=SV.kills||{};TWK().forEach(k=>{SV.own[k]=1;SV.kills[k]=Math.max(999,SV.kills[k]||0)});SV.dones=[[1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1]];Object.assign(SV,{seen:1,seen2:1,seen3:1,seen4:1,seen5:1,seenF:1,w2:1,w3:1})}}normSV();CUR=i;if(!o)save()}
 R.shadowMap.enabled=true;sun.castShadow=true;sun.position.set(14,40,16);sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-32,right:32,top:26,bottom:-26,near:1,far:140});
@@ -4228,8 +4228,63 @@ function showSaves(del){const g=$('gate');gate=true;g.style.display='flex';
   if(!o)return `<div class="svc em"><b>Save ${i}${i==5?' 🧪':''}</b><span>${i==5?'Teste: tudo liberado':'Vazio'}</span><div><button onclick="askPw(${i})">${i==5?'Criar save de teste':'Novo jogo'}</button></div></div>`;
   const d=o.dones||[o.done||[]],n=d.reduce((a,x)=>a+(x||[]).filter(Boolean).length,0),tw=Object.keys(o.own||{}).length,w=o.world||0;
   return `<div class="svc"><b>Save ${i}${i==5?' 🧪':''}</b><span>${i==5?'Teste · tudo liberado<br>':''}${WORLDS[w].n}<br>${n}/${WORLDS.filter(x=>x.u).length*5} fases · ${tw}/${TWK().length} torres</span><div><button onclick="askPw(${i})">Continuar</button><button class=dg onclick="showSaves(${i})" aria-label="Apagar">🗑</button></div></div>`}).join('');
- g.innerHTML='WORLDRIFT<small style="animation:none;opacity:1">Escolha um save</small><div id=svs>'+cards+'</div>';try{music('menu')}catch(e){}}
-function doDel(i){try{localStorage.removeItem(sk(i))}catch(e){}if(CUR==i)CUR=0;showSaves()}
+ g.innerHTML='WORLDRIFT<small style="animation:none;opacity:1">Escolha um save</small><div id=svs>'+cards+'</div><div id=accb style="margin-top:10px;text-align:center"></div>';try{ACC.ui();ACC.init()}catch(e){}try{music('menu')}catch(e){}}
+function doDel(i){try{localStorage.removeItem(sk(i))}catch(e){}if(CUR==i)CUR=0;if(i!=5&&window.ACC)ACC.dirty();showSaves()}
+/* ===== Conta na nuvem (Firebase) — só liga se existir firebase-config.js (versão do GitHub) ===== */
+/* ===== versão do jogo (aumentar a cada atualização) ===== */
+var WR_VER='1.0';
+(function(){const v=document.createElement('div');v.id='wrver';v.textContent='versão '+WR_VER;v.style.cssText='position:fixed;top:6px;left:8px;z-index:100000;font:700 clamp(11px,2.6vh,15px) inherit;font-family:inherit;color:#fff;opacity:.75;text-shadow:0 1px 3px #000;pointer-events:none;display:none';
+ const add=()=>{if(!document.body)return setTimeout(add,100);document.body.appendChild(v)};add();
+ setInterval(()=>{const g=document.getElementById('gate');v.style.display=g&&g.style.display!='none'&&getComputedStyle(g).display!='none'?'block':'none'},400)})();
+var ACC={u:null,ready:0,loading:0,t:null,err:'',
+ cfg(){return window.WR_FB&&window.WR_FB.apiKey?window.WR_FB:null},
+ ld(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})},
+ async init(){if(!this.cfg()||this.ready||this.loading)return;this.loading=1;this.ui();
+  try{const B='https://www.gstatic.com/firebasejs/10.12.2/';for(const f of['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await this.ld(B+f);
+   firebase.initializeApp(this.cfg());this.auth=firebase.auth();this.db=firebase.firestore();
+   try{await this.auth.getRedirectResult()}catch(e){this.err=this.msg(e)}
+   this.auth.onAuthStateChanged(u=>{const old=this.u;this.u=u;if(u&&(!old||old.uid!==u.uid))this.pull();this.ui()});
+   document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'&&this.t){clearTimeout(this.t);this.t=null;this.push()}});
+   this.ready=1}catch(e){this.err='Sem internet para a conta agora.'}this.loading=0;this.ui()},
+ doc(){return this.db.collection('users').doc(this.u.uid)},
+ local(){const o={};for(let i=1;i<=4;i++){const v=localStorage.getItem(sk(i));if(v)o['s'+i]=v}return o},
+ lt(){return +(localStorage.getItem(LS+'_t')||0)},
+ async pull(){if(!this.u)return;this.st='Sincronizando…';this.ui();
+  try{const d=await this.doc().get(),c=d.exists?d.data():null,L=this.local(),hasL=Object.keys(L).length,hasC=!!(c&&c.saves&&Object.keys(c.saves).length),mine=localStorage.getItem(LS+'_acc')===this.u.uid;
+   if(!hasC){await this.push();}
+   else if(JSON.stringify(L)===JSON.stringify(c.saves)){localStorage.setItem(LS+'_acc',this.u.uid)}
+   else if(!hasL||(mine&&(c.t||0)>this.lt()))this.apply(c);
+   else if(mine)await this.push();
+   else{this.st='';this.ask(c);return}
+   this.st='Sincronizado ✓'}catch(e){this.st='Não consegui sincronizar agora.'}this.ui()},
+ apply(c){for(let i=1;i<=4;i++){const v=c.saves['s'+i];try{if(v)localStorage.setItem(sk(i),v);else localStorage.removeItem(sk(i))}catch(e){}}
+  try{localStorage.setItem(LS+'_t',String(c.t||Date.now()));localStorage.setItem(LS+'_acc',this.u.uid)}catch(e){}if(typeof gate!='undefined'&&gate&&!CUR)showSaves()},
+ async push(){if(!this.u)return;try{const t=this.lt()||Date.now();await this.doc().set({saves:this.local(),t,v:1});localStorage.setItem(LS+'_acc',this.u.uid);this.st='Sincronizado ✓'}catch(e){this.st='Salvo só neste aparelho (sem internet).'}this.ui()},
+ dirty(){try{localStorage.setItem(LS+'_t',String(Date.now()))}catch(e){}if(!this.u)return;clearTimeout(this.t);this.t=setTimeout(()=>{this.t=null;this.push()},2500)},
+ msg(e){const c=(e&&e.code)||'';return({'auth/invalid-email':'E-mail inválido.','auth/missing-password':'Digite a senha.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/email-already-in-use':'Esse e-mail já tem conta. Use "Entrar".','auth/invalid-credential':'E-mail ou senha errados.','auth/wrong-password':'E-mail ou senha errados.','auth/user-not-found':'Não existe conta com esse e-mail. Use "Criar conta".','auth/too-many-requests':'Muitas tentativas. Espere um pouco.','auth/network-request-failed':'Sem internet.','auth/popup-closed-by-user':'Login cancelado.','auth/unauthorized-domain':'Este site ainda não foi liberado no Firebase (domínios autorizados).'})[c]||'Não deu certo ('+(c||'erro')+').'},
+ bs:'font:inherit;font-weight:800;color:#fff;background:#2a1a5a;border:2px solid #b48cff88;border-radius:12px;font-size:clamp(14px,4vh,20px);padding:clamp(4px,1.4vh,10px) 8px;cursor:pointer;width:100%;margin-top:6px',
+ ov(h){let o=document.getElementById('accov');if(!o){o=document.createElement('div');o.id='accov';o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.8);display:flex;padding:6px;overflow:auto;font-family:inherit';
+   ['keydown','keyup','keypress'].forEach(ev=>o.addEventListener(ev,e=>e.stopPropagation()));document.body.appendChild(o)}
+  o.innerHTML='<div style="background:#1b1530;border:2px solid #b48cff;border-radius:14px;padding:clamp(8px,2vh,16px);width:min(92vw,340px);margin:auto;color:#fff;text-align:center">'+h+'</div>';return o},
+ close(){const o=document.getElementById('accov');if(o)o.remove()},
+ open(){const ip='font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:2px solid #b48cff88;background:#0d0a1c;color:#fff;margin-top:6px';
+  if(this.u){this.ov(`<b style="font-size:1.2em">☁️ Sua conta</b><div style="margin:8px 0;opacity:.9;word-break:break-all">${esc0(this.u.email||'')}</div><div style="opacity:.8;font-size:.9em">${this.st||''}</div><div style="opacity:.75;font-size:.85em;margin-top:6px">Os saves 1 a 4 ficam guardados na conta. Entre com a mesma conta em outro aparelho para continuar de onde parou.</div><button style="${this.bs}" onclick="ACC.pull()">🔄 Sincronizar agora</button><button style="${this.bs};background:#5a1a2a" onclick="ACC.out()">Sair da conta</button><button style="${this.bs};background:#333" onclick="ACC.close()">Fechar</button>`);return}
+  this.ov(`<b style="font-size:1.2em">☁️ Entrar na conta</b><div style="opacity:.8;font-size:.85em;margin:6px 0">Com uma conta, seus saves vão junto para qualquer aparelho.</div><button style="${this.bs};background:#fff;color:#222" onclick="ACC.google()">Entrar com Google</button><div style="opacity:.6;margin:8px 0 0">ou com e-mail</div><input id=acce type=email autocomplete=email placeholder="E-mail" style="${ip}"><input id=accp type=password autocomplete=current-password placeholder="Senha (mín. 6)" style="${ip}"><div id=accer style="color:#ff8a8a;min-height:1.2em;margin-top:6px;font-size:.9em">${esc0(this.err||'')}</div><button style="${this.bs}" onclick="ACC.mail(0)">Entrar</button><button style="${this.bs}" onclick="ACC.mail(1)">Criar conta</button><button style="${this.bs};background:#333;font-size:.8em" onclick="ACC.reset()">Esqueci a senha</button><button style="${this.bs};background:#333" onclick="ACC.close()">Fechar</button>`);this.err=''},
+ setErr(m){const e=document.getElementById('accer');if(e)e.textContent=m;else{this.err=m}},
+ async mail(nw){const e=(document.getElementById('acce')||{}).value||'',p=(document.getElementById('accp')||{}).value||'';this.setErr('Aguarde…');
+  try{if(nw)await this.auth.createUserWithEmailAndPassword(e.trim(),p);else await this.auth.signInWithEmailAndPassword(e.trim(),p);this.close()}catch(x){this.setErr(this.msg(x))}},
+ async reset(){const e=((document.getElementById('acce')||{}).value||'').trim();if(!e)return this.setErr('Digite seu e-mail acima e toque de novo.');try{await this.auth.sendPasswordResetEmail(e);this.setErr('Enviamos um e-mail para trocar a senha.')}catch(x){this.setErr(this.msg(x))}},
+ async google(){const p=new firebase.auth.GoogleAuthProvider();this.setErr('Aguarde…');
+  try{if(matchMedia('(display-mode: standalone)').matches)await this.auth.signInWithRedirect(p);else await this.auth.signInWithPopup(p);this.close()}
+  catch(x){if(x&&/popup/.test(x.code||'')&&x.code!='auth/popup-closed-by-user'){try{await this.auth.signInWithRedirect(p)}catch(y){this.setErr(this.msg(y))}}else this.setErr(this.msg(x))}},
+ async out(){if(this.t){clearTimeout(this.t);this.t=null;await this.push()}try{await this.auth.signOut()}catch(e){}this.st='';this.close();this.ui()},
+ ask(c){const n=Object.keys(c.saves).length;this.ov(`<b style="font-size:1.15em">☁️ Qual progresso usar?</b><div style="margin:8px 0;opacity:.85;font-size:.9em">Esta conta já tem ${n} save(s) guardado(s), e este aparelho tem outros saves.</div><button style="${this.bs}" onclick="ACC.choose(1)">Usar os saves da conta</button><button style="${this.bs}" onclick="ACC.choose(0)">Usar os deste aparelho (substitui os da conta)</button>`);this._c=c},
+ async choose(acct){const c=this._c;this.close();if(acct)this.apply(c);else{try{localStorage.setItem(LS+'_t',String(Date.now()))}catch(e){}await this.push()}this.st='Sincronizado ✓';this.ui()},
+ ui(){const b=document.getElementById('accb');if(!b)return;if(!this.cfg()){b.innerHTML='';return}
+  const st='font:inherit;font-weight:800;color:#fff;background:#1d1640cc;border:2px solid #b48cff88;border-radius:12px;padding:6px 14px;cursor:pointer;font-size:clamp(12px,3.2vh,18px)';
+  b.innerHTML=this.loading&&!this.ready?`<span style="opacity:.7">☁️ Conectando à conta…</span>`:this.u?`<button style="${st}" onclick="ACC.open()">☁️ ${esc0((this.u.email||'Conta').split('@')[0])} · ${this.st||'Conta'}</button>`:`<button style="${st}" onclick="ACC.open()">☁️ Entrar na conta (saves na nuvem)</button>${this.err?'<div style="color:#ff8a8a;font-size:.8em">'+esc0(this.err)+'</div>':''}`}};
+function esc0(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
 const HIDE_UI=()=>{['hud','shopb','info','boss','say','tag','qc','tmq','msg','port','tgp'].forEach(x=>$(x).style.display='none');$('cap').textContent=''};
 function askPw(i){if(i!=5)return enterSlot(i);
  let o=document.getElementById('pwov');if(o)o.remove();o=document.createElement('div');o.id='pwov';
