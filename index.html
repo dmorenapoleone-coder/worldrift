@@ -409,7 +409,7 @@ Object.assign(TY,{
 Object.assign(EN,{cog:{n:'Cogumen',hp:150,sp:4.3,dm:2,co:12,air:0},tic:{n:'Tic-Taco',hp:320,sp:3.6,dm:4,co:25,air:0},lum:{n:'Lumiposa',hp:600,sp:3.3,dm:6,co:40,air:1},mar:{n:'Marionix',hp:1100,sp:1.9,dm:10,co:75,air:1},mor:{n:'Morpheos',hp:16000,bhp:6000,sp:.7,dm:60,co:600,air:0},clk:{n:'Capanga Relógio',hp:450,sp:4.4,dm:2,co:6,air:0}});
 Object.assign(TS,{cog:1,tic:.85,lum:.85,mar:.62,mor:.42,clk:1,rob:.9,gob:1.1,cro:.85,cal:.65});Object.assign(ES,{cog:1,tic:1,lum:1,mar:1,mor:1,clk:1,rob:.95,gob:1.05,cro:.95,cal:1.5});
 Object.assign(TY,{
- rob:{n:'Robocop',r:'Comum',cost:130,air:1,aoe:0,col:0xd0a040,s:[[35.5,.5,7],[44.1,.47,7.5],[55.6,.44,8],[70.2,.41,8.5],[85.7,.38,9]],up:[145,230,360,540],ds:'AIR: helicóptero de latão. Rápido e barato, atinge terrestres e voadores.',need:150},
+ rob:{n:'Robocop',r:'Comum',cost:130,air:1,aoe:0,nv:1,col:0xd0a040,s:[[35.5,.5,7],[44.1,.47,7.5],[55.6,.44,8],[70.2,.41,8.5],[85.7,.38,9]],up:[145,230,360,540],ds:'AIR: helicóptero de latão. Rápido e barato, atinge terrestres e voadores. VISÃO NOTURNA: ataca inimigos invisíveis.',need:150},
  gob:{n:'Goblin Punk',r:'Raro',cost:400,air:0,aoe:0,nvl:1,col:0x7ac040,s:[[112,1.5,10.5],[150,1.45,11],[200,1.38,11.5],[265,1.3,12],[345,1.22,12.5]],up:[415,675,1025,1500],ds:'Goblin engenheiro. Dano individual alto. No nível 2 passa a enxergar inimigos invisíveis.',need:70},
  cro:{n:'Cronoranha',r:'Épico',cost:1050,air:0,aoe:0,buff:1,col:0x2fd6c8,s:[[10,6,8],[14,9,8.5],[19,12,9],[25,16,9.5],[32,20,10]],up:[850,1300,1875,2690],ds:'Buff: não ataca. As torres aliadas dentro do alcance ganham dano e velocidade de ataque. Não acumula entre Cronoranhas (vale a maior). Só pode ter 2.',need:28},
  cal:{n:'Caldeoros',r:'Lendário',cost:1700,air:0,aoe:0,beam:1,col:0xff8a2a,s:[[240,5,11],[320,4.6,11.5],[420,4.2,12],[540,3.8,12.5],[700,3.4,13]],up:[1125,1690,2375,3375],ds:'Feixe: o golem trava um laser num terrestre. O dano começa em 40% e cresce quanto mais tempo o feixe acerta o mesmo alvo, até o limite. Trocar de alvo reinicia. Só pode ter 2.'}});
@@ -4232,7 +4232,7 @@ function showSaves(del){const g=$('gate');gate=true;g.style.display='flex';
 function doDel(i){try{localStorage.removeItem(sk(i))}catch(e){}if(CUR==i)CUR=0;if(i!=5&&window.ACC)ACC.dirty();showSaves()}
 /* ===== Conta na nuvem (Firebase) — só liga se existir firebase-config.js (versão do GitHub) ===== */
 /* ===== versão do jogo (aumentar a cada atualização) ===== */
-var WR_VER='1.0';
+var WR_VER='1.1';
 (function(){const v=document.createElement('div');v.id='wrver';v.textContent='versão '+WR_VER;v.style.cssText='position:fixed;top:6px;left:8px;z-index:100000;font:700 clamp(11px,2.6vh,15px) inherit;font-family:inherit;color:#fff;opacity:.75;text-shadow:0 1px 3px #000;pointer-events:none;display:none';
  const add=()=>{if(!document.body)return setTimeout(add,100);document.body.appendChild(v)};add();
  setInterval(()=>{const g=document.getElementById('gate');v.style.display=g&&g.style.display!='none'&&getComputedStyle(g).display!='none'?'block':'none'},400)})();
